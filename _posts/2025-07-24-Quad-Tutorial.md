@@ -93,7 +93,7 @@ function getDamageAt(room, pos) {
     let damage = 0;
 
     for (const tower of towers) {
-        const dist = tower.pos.getRangeTo(x, y);
+        const dist = tower.pos.getRangeTo(pos);
         damage += getTowerDamage(dist)
     }
 
@@ -103,11 +103,9 @@ function getDamageAt(room, pos) {
 function getTowerDamage(range) {
     if (range <= TOWER_OPTIMAL_RANGE) return TOWER_POWER_ATTACK
 
-    if (range > TOWER_FALLOFF_RANGE) {
-        range = TOWER_FALLOFF_RANGE
-    }
+    range = Math.min(range, TOWER_FALLOFF_RANGE)
 
-    return TOWER_POWER_ATTACK * TOWER_FALLOFF * (range - TOWER_OPTIMAL_RANGE) / (TOWER_FALLOF_RANGE - TOWER_OPTIMAL_RANGE)
+    return TOWER_POWER_ATTACK * (1 - TOWER_FALLOFF * (range - TOWER_OPTIMAL_RANGE) / (TOWER_FALLOFF_RANGE - TOWER_OPTIMAL_RANGE))
 }
 ```
 
@@ -143,7 +141,7 @@ function healCreeps(room, creeps) {
 
         if (target) {
             healer.heal(target);
-            expectedHits[target.name] += creep.getActiveBodyparts(HEAL) * HEAL_POWER;
+            expectedHits[target.name] += healer.getActiveBodyparts(HEAL) * HEAL_POWER;
         }
     }
 }
